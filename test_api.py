@@ -1,3 +1,5 @@
+from base64 import b64encode
+
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -48,9 +50,17 @@ def test_flow(tmp_path, monkeypatch):
     )
     assert post("accommodation", days=[1], roommates=["other"]).status_code == 422
     assert post("accommodation", days=[1, 3]).is_success
+    proposal = b"%PDF-1.4 sponsor proposal"
     assert post(
-        "sponsors", company="Test", name="Name", phone="123", email="test@example.org"
+        "sponsors",
+        company="Test",
+        name="Name",
+        phone="123",
+        email="test@example.org",
+        message="Interested in sponsoring.",
+        fileData=b64encode(proposal).decode(),
     ).is_success
+    assert client.get("/api/admin/sponsors").status_code == 403
 
     def buy():
         return post(
@@ -66,6 +76,25 @@ def test_flow(tmp_path, monkeypatch):
     assert post(path, **approve).status_code == 403
     assert client.get("/api/passes").json()[0]["ticket"]["qr"] is None
     assert client.get("/api/passes").json()[0]["events"] == {}
+    with session() as db:
+        db.query(User).update({"role": "superaccount"})
+        db.commit()
+    listing = client.get("/api/admin/sponsors", params={"limit": 1}).json()
+    inquiry = listing[0]
+    assert (
+        inquiry["company"] == "Test"
+        and inquiry["message"] == "Interested in sponsoring."
+    )
+    assert inquiry["has_attachment"] and "attachment" not in inquiry
+    sponsor_url = f"/api/admin/sponsors/{inquiry['id']}"
+    download = client.get(sponsor_url + "/file")
+    assert (
+        download.content == proposal
+        and download.headers["content-type"] == "application/pdf"
+    )
+    for _ in range(2):
+        assert client.put(sponsor_url + "/review").json()["status"] == "reviewed"
+    assert client.get("/api/admin/sponsors").json()[0]["status"] == "reviewed"
     with session() as db:
         db.query(User).update({"role": "admin"})
         db.commit()

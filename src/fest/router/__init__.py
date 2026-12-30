@@ -16,6 +16,7 @@ from .payment_webhook import router as webhook_router
 from .payment_proof import router as proof_router
 from .pending import router as pending_router
 from .review import router as review_router
+from .review_sponsor import router as review_sponsor_router
 from .scan import router as scan_router
 from .select import router as select_router
 from .sponsors import router as sponsors_router
@@ -39,6 +40,7 @@ fest_routes.include_router(passes_router)
 fest_routes.include_router(history_router)
 fest_routes.include_router(pending_router)
 fest_routes.include_router(review_router)
+fest_routes.include_router(review_sponsor_router)
 fest_routes.include_router(scan_router)
 fest_routes.include_router(stats_router)
 fest_routes.include_router(interest_router)

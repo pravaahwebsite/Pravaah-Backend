@@ -19,6 +19,7 @@ const scanner = byId("staff-scanner");
 const scannerJump = byId("staff-scanner-jump");
 const paymentReview = byId("staff-payment-review");
 const paymentHistory = byId("staff-payment-history");
+const sponsorInquiries = byId("staff-sponsor-inquiries");
 const recentPanel = byId("staff-recent");
 const day = byId("staff-day");
 const stayDay = byId("staff-stay-day");
@@ -176,7 +177,7 @@ function passText(match) {
 
 async function loadDashboard() {
   const requestId = ++latestRequest;
-  const available = [roles, primary, overview, passPanel, stayPanel, eventPanel, searchPanel, scanner, scannerJump, paymentReview, paymentHistory, recentPanel, day, badge];
+  const available = [roles, primary, overview, passPanel, stayPanel, eventPanel, searchPanel, scanner, scannerJump, paymentReview, paymentHistory, sponsorInquiries, recentPanel, day, badge];
   const token = sessionStorage.getItem(sessionKey);
   dataLoader.hidden = !token;
   dataLoader.parentElement.setAttribute("aria-busy", String(Boolean(token)));
@@ -203,6 +204,7 @@ async function loadDashboard() {
     scannerJump.hidden = false;
     paymentReview.hidden = !data.can_review_payments;
     paymentHistory.hidden = !data.can_review_payments;
+    sponsorInquiries.hidden = !data.can_review_sponsors;
     fillMetrics(metrics, [
       ["Inside campus", data.inside], ["Peak inside campus", data.peak_inside],
       ["Entries", data.entries], ["Exits", data.exits], ["Total scans", data.scan_count],

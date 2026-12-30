@@ -112,6 +112,30 @@ def test_staff_hierarchy(tmp_path, monkeypatch):
 
         assert dashboard("buyer").status_code == 403
         assert dashboard("gate").json()["role"] == "scanner"
+        for role in ("gate", "admin", "lead"):
+            assert not dashboard(role).json()["can_review_sponsors"]
+            assert (
+                client.get("/api/admin/sponsors", headers=headers(role)).status_code
+                == 403
+            )
+            assert (
+                client.get(
+                    "/api/admin/sponsors/example/file", headers=headers(role)
+                ).status_code
+                == 403
+            )
+            assert (
+                client.put(
+                    "/api/admin/sponsors/example/review", headers=headers(role)
+                ).status_code
+                == 403
+            )
+        for role in ("organizer", "owner"):
+            assert dashboard(role).json()["can_review_sponsors"]
+            assert (
+                client.get("/api/admin/sponsors", headers=headers(role)).status_code
+                == 200
+            )
         assert "inside" not in dashboard("gate").json()
         assert dashboard("admin").json()["assignable_roles"] == []
         assert "confirmed_payments" not in dashboard("lead").json()

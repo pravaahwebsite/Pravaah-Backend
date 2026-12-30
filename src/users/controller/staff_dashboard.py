@@ -5,7 +5,7 @@ from sqlalchemy import func
 from src.fest.models import Log, Pass, Payment, Stay
 from src.fest.pass_catalog import EVENTS, PASSES
 
-from ..roles import STAFF_ROLES, assignable_roles
+from ..roles import STAFF_ROLES, assignable_roles, can_review_sponsors
 from .accommodation_gauges import accommodation_gauges
 
 
@@ -16,6 +16,7 @@ def staff_dashboard(db, user, day=None, stay_day=None):
         "is_primary": user.is_primary,
         "assignable_roles": assignable_roles(user),
         "can_review_payments": user.role in STAFF_ROLES,
+        "can_review_sponsors": can_review_sponsors(user),
     }
     if user.role == "scanner":
         return info
