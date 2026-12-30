@@ -1,0 +1,48 @@
+.pravaah-auth {
+  --auth-cyan: #64f5ff;
+  --auth-muted: #b9c3dc;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(92vw, 29rem);
+  max-height: calc(100dvh - 2rem);
+  padding: clamp(1.25rem, 5vw, 2rem);
+  box-sizing: border-box;
+  color: #f4faff;
+  font: 1rem/1.45 system-ui, sans-serif;
+  border: 1px solid #287989;
+  border-radius: 1.4rem;
+  background: radial-gradient(ellipse at top right, #21183e, transparent 65%), #0a101e;
+  box-shadow: 0 18px 80px #000a, 0 0 40px #00f2fe19;
+  overflow-y: auto;
+}
+.pravaah-auth::backdrop { background: #030613cc; backdrop-filter: blur(6px); }
+.pravaah-auth h2 { margin: 0 2rem .35rem 0; font: 700 clamp(1.35rem, 6vw, 1.85rem) 'Orbitron', system-ui, sans-serif; }
+.pravaah-auth p { color: var(--auth-muted); margin: 0 0 1rem; }
+.pravaah-auth button { font: inherit; cursor: pointer; }
+.pravaah-auth button:disabled { opacity: .55; cursor: wait; }
+.pravaah-auth .auth-close {
+  position: absolute;
+  top: .55rem;
+  right: .55rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--auth-muted);
+  font-size: 1.55rem;
+}
+.auth-modes { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .25rem; border-radius: .75rem; background: #060b15; margin-bottom: 1rem; }
+.auth-modes button { border: 0; border-radius: .55rem; color: var(--auth-muted); background: transparent; min-height: 2.75rem; }
+.auth-modes button[aria-pressed="true"] { background: #153541; color: var(--auth-cyan); }
+.pravaah-auth label { display: block; margin-bottom: .8rem; color: var(--auth-muted); font-size: .9rem; }
+.pravaah-auth input { display: block; margin-top: .3rem; width: 100%; box-sizing: border-box; border: 1px solid #36425d; border-radius: .65rem; padding: .7rem .8rem; background: #090e19; color: #fff; font: 1rem/1.4 system-ui, sans-serif; }
+.pravaah-auth :focus-visible { outline: 2px solid var(--auth-cyan); outline-offset: 2px; }
+.pravaah-auth [hidden] { display: none !important; }
+.auth-action { width: 100%; min-height: 2.8rem; border: 1px solid transparent; border-radius: .7rem; }
+.auth-action.primary { color: #07151e; background: var(--auth-cyan); font-weight: 700; }
+.auth-action.secondary { color: #f4faff; border-color: #40516d; background: #141c2c; }
+.auth-divider { display: flex; align-items: center; gap: .7rem; color: var(--auth-muted); margin: .7rem 0; font-size: .85rem; }
+.auth-divider::before, .auth-divider::after { content: ""; height: 1px; flex: 1; background: #34415c; }
+.pravaah-auth .auth-status { margin: .8rem 0 0; color: #ffd0e4; }
+.pravaah-auth .auth-status:empty { display: none; }

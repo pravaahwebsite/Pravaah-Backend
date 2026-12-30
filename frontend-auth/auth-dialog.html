@@ -1,0 +1,21 @@
+  <button class="top-corner-signin-btn" id="pravaah-sign-in" type="button" aria-haspopup="dialog" aria-controls="pravaah-auth">Sign in</button>
+  <dialog class="pravaah-auth" id="pravaah-auth" aria-labelledby="pravaah-auth-title">
+    <button class="auth-close" type="button" aria-label="Close sign-in dialog">×</button>
+    <h2 id="pravaah-auth-title">Welcome to PRAVAAH</h2>
+    <p class="auth-description">Sign in or create an account.</p>
+    <div class="auth-modes" role="group" aria-label="Account action">
+      <button type="button" data-mode="login" aria-pressed="true">Login</button>
+      <button type="button" data-mode="register" aria-pressed="false">Sign up</button>
+    </div>
+    <form>
+      <label hidden>Full name<input name="name" autocomplete="name" maxlength="100" required disabled></label>
+      <label hidden>Email<input name="email" type="email" autocomplete="email" required disabled></label>
+      <label>Username<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{3,32}" title="Use 3 to 32 letters, numbers, or underscores" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required></label>
+      <button class="auth-action primary" type="submit">Sign in</button>
+    </form>
+    <div class="auth-divider">or</div>
+    <button class="auth-action secondary auth-google" type="button">Continue with Google</button>
+    <button class="auth-action secondary auth-sign-out" type="button" hidden>Sign out</button>
+    <p class="auth-status" role="status" aria-live="polite"></p>
+  </dialog>

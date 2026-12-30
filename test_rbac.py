@@ -1,0 +1,200 @@
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+from main import app
+from src.fest.models import Log, Pass, Payment, Settings, Stay
+from src.users.controller.session import session
+from src.users.models import User
+from src.utils.db import Base, database
+
+
+def test_staff_hierarchy(tmp_path, monkeypatch):
+    engine = create_engine("sqlite:///" + str(tmp_path / "rbac.db"))
+    Base.metadata.create_all(engine)
+    sessions = sessionmaker(engine, expire_on_commit=False)
+
+    def override():
+        with sessions() as db:
+            yield db
+
+    monkeypatch.setitem(app.dependency_overrides, database, override)
+    roles = {
+        "buyer": "user",
+        "gate": "scanner",
+        "admin": "admin",
+        "lead": "superadmin",
+        "organizer": "superaccount",
+        "owner": "superaccount",
+    }
+
+    def email(name):
+        return f"{name}@example.org"
+
+    with sessions() as db:
+        accounts = {
+            name: User(
+                username=name,
+                email=email(name),
+                name=name,
+                role=role,
+                is_primary=name == "owner",
+            )
+            for name, role in roles.items()
+        }
+        db.add_all(accounts.values())
+        db.flush()
+        payment = Payment(
+            user_id=accounts["buyer"].id,
+            reference="TEST-REFERENCE",
+            amount=149,
+            status="approved",
+        )
+        db.add(payment)
+        db.flush()
+        ticket = Pass(
+            user_id=accounts["buyer"].id,
+            payment_id=payment.id,
+            pass_type="Day Pass",
+            days=[1],
+            events={"1": ["Fashion Show"]},
+            participant={"name": "Test Delegate", "phone": "12345678"},
+        )
+        db.add(ticket)
+        db.flush()
+        db.add_all(
+            [
+                Log(
+                    pass_id=ticket.id,
+                    user_id=accounts["buyer"].id,
+                    scanned_by=accounts["admin"].id,
+                    type="entry",
+                    day=1,
+                ),
+                Stay(
+                    user_id=accounts["buyer"].id,
+                    day1=True,
+                    day2=False,
+                    day3=False,
+                    room="Room 1",
+                    category="boys",
+                    room_type="single",
+                ),
+                Settings(data={"room_capacity": {"1": {"boys_single": 12}}}),
+            ]
+        )
+        db.commit()
+        tokens = {
+            name: session(account)["access_token"] for name, account in accounts.items()
+        }
+
+    def headers(name):
+        return {"Authorization": f"Bearer {tokens[name]}"}
+
+    with TestClient(app) as client:
+
+        def dashboard(name):
+            return client.get("/api/admin/dashboard", headers=headers(name))
+
+        def assign(actor, target, role):
+            return client.put(
+                "/api/admin/roles",
+                headers=headers(actor),
+                json={"email": email(target), "role": role},
+            )
+
+        def transfer(actor, target):
+            return client.post(
+                "/api/admin/roles/transfer-primary",
+                headers=headers(actor),
+                json={"email": email(target)},
+            )
+
+        assert dashboard("buyer").status_code == 403
+        assert dashboard("gate").json()["role"] == "scanner"
+        assert "inside" not in dashboard("gate").json()
+        assert dashboard("admin").json()["assignable_roles"] == []
+        assert "confirmed_payments" not in dashboard("lead").json()
+        assert "confirmed_payments" in dashboard("owner").json()
+        report = client.get(
+            "/api/admin/dashboard?day=1&stay_day=1", headers=headers("lead")
+        ).json()
+        assert report["peak_inside"] == 1 and report["scan_count"] == 1
+        assert report["entries"] == 1 and report["exits"] == 0
+        assert report["pass_types"]["Day Pass"] == 1
+        assert report["events"]["Fashion Show"] == 1
+        assert report["stay_requests"] == report["assigned_rooms"] == 1
+        assert report["room_gauges"]["boys_single"] == {
+            "day": 1,
+            "requested": 1,
+            "assigned": 1,
+            "capacity": 12,
+        }
+        assert report["room_gauges"]["girls_common"]["capacity"] is None
+        assert dashboard("lead").json()["room_gauges"]["boys_single"]["day"] == 1
+        assert (
+            client.get(
+                "/api/admin/dashboard?stay_day=2", headers=headers("lead")
+            ).json()["room_gauges"]["boys_single"]["assigned"]
+            == 0
+        )
+        assert (
+            client.get(
+                "/api/admin/records/passes", headers=headers("admin")
+            ).status_code
+            == 403
+        )
+        assert (
+            client.get("/api/admin/records/passes", headers=headers("lead")).json()[
+                "items"
+            ][0]["name"]
+            == "Test Delegate"
+        )
+        assert (
+            client.get(
+                "/api/admin/records/scans?day=1", headers=headers("admin")
+            ).json()["items"][0]["type"]
+            == "entry"
+        )
+        assert (
+            client.get("/api/admin/dashboard?day=2", headers=headers("lead")).json()[
+                "confirmed_passes"
+            ]
+            == 0
+        )
+        search = "/api/admin/participants"
+        assert (
+            client.get(
+                search, params={"q": "12345678"}, headers=headers("gate")
+            ).status_code
+            == 403
+        )
+        found = client.get(
+            search, params={"q": "12345678"}, headers=headers("admin")
+        ).json()
+        assert found == [
+            {
+                "name": "Test Delegate",
+                "pass_type": "Day Pass",
+                "days": [1],
+                "status": "approved",
+            }
+        ]
+        assert assign("admin", "buyer", "admin").status_code == 403
+        assert assign("lead", "buyer", "superadmin").status_code == 403
+        assert assign("lead", "buyer", "admin").status_code == 200
+        assert (
+            dashboard("buyer").status_code == 200
+        )  # Role changes apply to existing tokens.
+        assert assign("organizer", "owner", "user").status_code == 403
+        assert assign("organizer", "buyer", "superaccount").status_code == 403
+        assert assign("organizer", "buyer", "superadmin").status_code == 200
+        assert assign("owner", "buyer", "superaccount").status_code == 200
+        assert transfer("organizer", "buyer").status_code == 403
+        assert transfer("owner", "admin").status_code == 422
+        assert transfer("owner", "owner").status_code == 422
+        assert transfer("owner", "organizer").status_code == 200
+        assert dashboard("organizer").json()["is_primary"] is True
+        assert dashboard("owner").json()["is_primary"] is False
+        assert transfer("owner", "buyer").status_code == 403
+    engine.dispose()

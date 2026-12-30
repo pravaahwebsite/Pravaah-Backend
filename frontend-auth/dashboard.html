@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff Dashboard · PRAVAAH</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/css/style.css?v=2.4">
+  <link rel="stylesheet" href="src/css/pravaah-auth.css?v=11">
+  <link rel="stylesheet" href="src/css/contact-menu.css?v=7">
+  <link rel="stylesheet" href="src/css/staff-dashboard.css?v=2">
+</head>
+<body class="subpage-body staff-dashboard-page">
+  <!-- EVENTS_PAGE_SHELL -->
+  <main class="staff-dashboard">
+    <header class="staff-heading">
+      <div><h1>Staff dashboard</h1><span id="staff-email"></span></div>
+      <div class="staff-heading-actions">
+        <p id="staff-role" hidden></p>
+        <a class="staff-primary-link" id="staff-scanner-jump" href="#staff-scanner" hidden>Go to scanner <span aria-hidden="true">↘</span></a>
+      </div>
+    </header>
+    <p class="staff-status" id="staff-status" role="status"></p>
+    <div class="staff-layout">
+      <section class="staff-panel staff-wide" id="staff-overview" aria-labelledby="staff-overview-title" hidden>
+        <div class="staff-section-heading">
+          <div><h2 id="staff-overview-title">Gate activity</h2></div>
+          <label>Fest day <select id="staff-day">
+            <option value="">All days</option><option value="0">Day 0</option><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option>
+          </select></label>
+        </div>
+        <div class="staff-overview-data">
+          <div class="staff-metrics" id="staff-metrics"></div>
+          <div class="staff-scan-preview">
+            <div class="staff-section-heading"><h3>Recent scans</h3><button type="button" class="staff-records-open" data-records="scans">View gate logs <span aria-hidden="true">↗</span></button></div>
+            <ul id="staff-scans"></ul>
+          </div>
+        </div>
+      </section>
+      <section class="staff-panel" id="staff-passes" aria-labelledby="staff-passes-title" hidden>
+        <div class="staff-section-heading"><h2 id="staff-passes-title">Pass breakdown</h2><button type="button" class="staff-records-open" data-records="passes">View pass records <span aria-hidden="true">↗</span></button></div>
+        <div class="staff-pass-breakdown" id="staff-pass-types"></div>
+      </section>
+      <section class="staff-panel" id="staff-stay" aria-labelledby="staff-stay-title" hidden>
+        <div class="staff-section-heading">
+          <h2 id="staff-stay-title">Accommodation</h2>
+          <label>Stay day <select id="staff-stay-day">
+            <option value="">All days</option><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option>
+          </select></label>
+        </div>
+        <div class="staff-metrics" id="staff-stay-stats"></div>
+      </section>
+      <section class="staff-panel" id="staff-events" aria-labelledby="staff-events-title" hidden>
+        <h2 id="staff-events-title">Event registrations</h2>
+        <label>Select event <select id="staff-event"></select></label>
+        <p class="staff-event-total" id="staff-event-total" role="status"></p>
+      </section>
+      <section class="staff-panel" id="staff-search" aria-labelledby="staff-search-title" hidden>
+        <h2 id="staff-search-title">Find a participant</h2>
+        <form id="staff-search-form">
+          <label>Name, email, phone or payment reference <input name="query" minlength="2" maxlength="120" required></label>
+          <button type="submit">Search</button>
+        </form>
+        <p id="staff-search-status" class="staff-status" role="status"></p>
+        <ul class="staff-search-results" id="staff-search-results"></ul>
+      </section>
+      <section class="staff-panel" id="staff-scanner" aria-labelledby="staff-scanner-title" hidden>
+        <h2 id="staff-scanner-title">Pass scanner</h2>
+        <button type="button" id="staff-camera">Open camera</button>
+        <video id="staff-video" playsinline muted hidden></video>
+        <form id="staff-scan-form">
+          <label>Pass code <input name="qr" maxlength="120" autocomplete="off" required></label>
+          <label>Day <select name="day">
+            <option value="0">Day 0</option><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option>
+          </select></label>
+          <label>Action <select name="action"><option value="entry">Entry</option><option value="exit">Exit</option><option value="event">Event attendance</option></select></label>
+          <label hidden>Event name <input name="event" maxlength="120"></label>
+          <button type="submit">Record scan</button>
+        </form>
+        <p class="staff-status" id="staff-scan-status" role="status"></p>
+      </section>
+    <section class="staff-panel" id="staff-roles" aria-labelledby="staff-roles-title" hidden>
+      <h2 id="staff-roles-title">Assign a role</h2>
+      <p>Enter the email of an existing PRAVAAH account.</p>
+      <form id="staff-role-form">
+        <label>Account email <input name="email" type="email" autocomplete="off" required></label>
+        <label>New role <select name="role" required></select></label>
+        <button type="submit">Save role</button>
+      </form>
+      <p class="staff-status" id="staff-role-status" role="status"></p>
+    </section>
+    <section class="staff-panel" id="staff-primary" aria-labelledby="staff-primary-title" hidden>
+      <h2 id="staff-primary-title">Transfer Primary</h2>
+      <p>Choose an existing SuperAccount. After the transfer, you’ll stay a SuperAccount.</p>
+      <form id="staff-primary-form">
+        <label>SuperAccount email <input name="email" type="email" autocomplete="off" required></label>
+        <button type="submit">Review transfer</button>
+      </form>
+      <p class="staff-status" id="staff-primary-status" role="status"></p>
+    </section>
+    </div>
+  </main>
+  <dialog class="pravaah-auth staff-records-dialog" id="staff-records-dialog" aria-labelledby="staff-records-title">
+    <button class="auth-close" type="button" aria-label="Close records">×</button>
+    <h2 id="staff-records-title">Records</h2>
+    <p class="staff-status" id="staff-records-status" role="status"></p>
+    <ul class="staff-search-results" id="staff-records-list"></ul>
+    <div class="auth-signout-actions">
+      <button class="auth-action secondary" type="button" data-records-previous>Previous</button>
+      <button class="auth-action secondary" type="button" data-records-next>Next</button>
+    </div>
+  </dialog>
+  <dialog class="pravaah-auth" id="staff-transfer-dialog" aria-labelledby="staff-transfer-title">
+    <h2 id="staff-transfer-title">Transfer Primary?</h2>
+    <p id="staff-transfer-copy"></p>
+    <div class="auth-signout-actions">
+      <button class="auth-action secondary" type="button" autofocus data-cancel>Cancel</button>
+      <button class="auth-action primary" type="button" data-transfer>Transfer</button>
+    </div>
+    <p class="staff-status" id="staff-transfer-status" role="status"></p>
+  </dialog>
+  <script defer src="src/js/glitch-nav.js"></script>
+  <script type="module" src="src/js/staff-dashboard.js?v=3"></script>
+  <script type="module" src="src/js/contact-menu.js?v=6"></script>
+  <script type="module" src="src/js/staff-scanner.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.venv/
+.env
+*.db
+*.json
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.uv-cache/

@@ -1,0 +1,77 @@
+<main class="reference-dashboard">
+  <header>
+    <div>
+      <h1>Staff dashboard</h1>
+      <p class="mute staff-identity"><span id="staff-email"></span><span id="staff-role" hidden></span></p>
+    </div>
+    <div class="head">
+      <select id="staff-day" aria-label="Fest day" hidden>
+        <option value="">All days</option><option value="0">Day 0</option><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option>
+      </select>
+      <a class="btn primary" id="staff-scanner-jump" href="#staff-scanner" hidden>Go to scanner</a>
+    </div>
+  </header>
+  <p class="wide msg" id="staff-status" role="status"></p>
+  <section class="wide" id="staff-overview" hidden>
+    <div class="head"><h2>Gate activity</h2><button type="button" data-records="scans">View gate logs</button></div>
+    <div class="split"><div id="staff-campus-ring"></div><div class="stats" id="staff-metrics"></div></div>
+  </section>
+  <section class="wide" id="staff-passes" hidden>
+    <div class="head"><h2>Passes</h2><button type="button" data-records="passes">View pass records</button></div>
+    <div class="split"><div id="staff-pass-ring"></div><div class="stats" id="staff-pass-types"></div></div>
+  </section>
+  <section class="wide" id="staff-stay" hidden>
+    <div class="head"><h2>Accommodation</h2>
+      <select id="staff-stay-day" aria-label="Stay day">
+        <option value="">All days</option><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option>
+      </select>
+    </div>
+    <div class="stats" id="staff-stay-stats"></div>
+    <div class="cards"><div id="staff-stay-ring"></div></div>
+  </section>
+  <section class="wide" id="staff-events" hidden>
+    <h2>Event registrations</h2>
+    <div class="row"><label>Select event <select id="staff-event"><option value="">All events</option></select></label></div>
+    <div class="stats" id="staff-event-total" aria-live="polite"></div>
+  </section>
+  <section id="staff-scanner" hidden>
+    <h2>Pass scanner</h2>
+    <div class="row"><button type="button" id="staff-camera">Open camera</button></div>
+    <video id="staff-video" playsinline muted hidden></video>
+    <form id="staff-scan-form" class="row">
+      <label>Pass code <input name="qr" maxlength="120" autocomplete="off" required></label>
+      <label>Day <select name="day"><option value="0">Day 0</option><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option></select></label>
+      <label>Action <select name="action"><option value="entry">Entry</option><option value="exit">Exit</option><option value="event">Event attendance</option></select></label>
+      <label hidden>Event name <input name="event" maxlength="120"></label>
+      <button class="primary" type="submit">Record scan</button>
+    </form>
+    <p class="msg" id="staff-scan-status" role="status"></p>
+  </section>
+  <section id="staff-search" hidden>
+    <h2>Find a participant</h2>
+    <form class="row" id="staff-search-form">
+      <label>Name, email, phone or payment reference <input name="query" minlength="2" maxlength="120" required></label>
+      <button type="submit">Search</button>
+    </form>
+    <p class="msg" id="staff-search-status" role="status"></p>
+    <ul id="staff-search-results"></ul>
+  </section>
+  <section class="wide" id="staff-recent" hidden><h2>Recent scans</h2><ul id="staff-scans"></ul></section>
+  <section class="wide" id="staff-roles" hidden>
+    <h2>Assign a role</h2><p class="mute">Enter the email of an existing PRAVAAH account.</p>
+    <form class="row" id="staff-role-form">
+      <label>Account email <input name="email" type="email" autocomplete="off" required></label>
+      <label>New role <select name="role" required></select></label>
+      <button class="primary" type="submit">Save role</button>
+    </form>
+    <p class="msg" id="staff-role-status" role="status"></p>
+  </section>
+  <section class="wide" id="staff-primary" hidden>
+    <h2>Transfer Primary</h2><p class="mute">Choose an existing SuperAccount.</p>
+    <form class="row" id="staff-primary-form">
+      <label>SuperAccount email <input name="email" type="email" autocomplete="off" required></label>
+      <button type="submit">Review transfer</button>
+    </form>
+    <p class="msg" id="staff-primary-status" role="status"></p>
+  </section>
+</main>
