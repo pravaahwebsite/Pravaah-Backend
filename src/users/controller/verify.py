@@ -3,21 +3,38 @@ import os
 
 import firebase_admin
 from fastapi import HTTPException
-from firebase_admin import auth
+from firebase_admin import auth, credentials
 
 logger = logging.getLogger("uvicorn.error")
 FIREBASE_CLOCK_SKEW_SECONDS = 60
 
-if os.getenv("GOOGLE_APPLICATION_CREDENTIALS"):
-    firebase_admin.initialize_app()
+firebase_app = None
+credential_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
+if credential_path:
+    try:
+        credential = credentials.Certificate(credential_path)
+        if credential.project_id:
+            firebase_app = firebase_admin.initialize_app(credential)
+            logger.info("Firebase Admin ready for project %s", firebase_app.project_id)
+        else:
+            logger.error("Firebase Admin credential is missing project_id")
+    except FileNotFoundError:
+        logger.error("Firebase Admin credentials file was not found")
+    except OSError:
+        logger.error("Firebase Admin credentials file could not be read")
+    except (ValueError, AttributeError):
+        logger.error("Firebase Admin credentials file is not a valid service account JSON")
 
 
 def verify(token):
-    if not os.getenv("GOOGLE_APPLICATION_CREDENTIALS"):
-        raise HTTPException(503, "Firebase not configured")
+    if firebase_app is None:
+        raise HTTPException(503, "Google sign-in is unavailable. Check Firebase configuration.")
     try:
         data = auth.verify_id_token(
-            token, check_revoked=True, clock_skew_seconds=FIREBASE_CLOCK_SKEW_SECONDS
+            token,
+            app=firebase_app,
+            check_revoked=True,
+            clock_skew_seconds=FIREBASE_CLOCK_SKEW_SECONDS,
         )
     except auth.CertificateFetchError as error:
         logger.warning("Firebase login failed while fetching signing certificates")
