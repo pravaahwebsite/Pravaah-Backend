@@ -2,6 +2,7 @@ from collections import Counter
 
 from sqlalchemy import func
 
+from src.fest.accommodation_capacity import confirmed_stay
 from src.fest.models import Log, Pass, Payment, Stay
 from src.fest.pass_catalog import EVENTS, PASSES
 
@@ -94,9 +95,9 @@ def staff_dashboard(db, user, day=None, stay_day=None):
         stay_requests=stay_query.count(),
         room_gauges=room_gauges,
         unclassified_stays=unclassified_stays,
-        assigned_rooms=stay_query.filter(
-            Stay.room.is_not(None), Stay.room != ""
-        ).count(),
+        assigned_rooms=stay_query.outerjoin(Payment, Stay.payment_id == Payment.id)
+        .filter(confirmed_stay())
+        .count(),
         events={
             name: by_event[name.casefold()]
             for event_day, events in EVENTS.items()

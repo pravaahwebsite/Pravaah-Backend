@@ -6,6 +6,10 @@ def can_review_sponsors(user):
     return user.role == "superaccount"
 
 
+def can_manage_accommodation(user):
+    return user.role in {"superadmin", "superaccount"}
+
+
 def assignable_roles(user):
     if user.role == "superadmin":
         return ["user", "admin"]

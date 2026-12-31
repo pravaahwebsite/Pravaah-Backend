@@ -13,7 +13,7 @@ router = APIRouter()
 @router.get("/admin/dashboard")
 def dashboard(
     day: Annotated[int | None, Query(ge=0, le=3)] = None,
-    stay_day: Annotated[int | None, Query(ge=1, le=3)] = None,
+    stay_day: Annotated[int | None, Query(ge=0, le=3)] = None,
     user=Depends(staff),
     db=Depends(database),
 ):

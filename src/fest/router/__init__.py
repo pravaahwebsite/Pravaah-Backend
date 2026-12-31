@@ -22,6 +22,8 @@ from .select import router as select_router
 from .sponsors import router as sponsors_router
 from .stats import router as stats_router
 from .stay import router as stay_router
+from .stay_catalog import router as stay_catalog_router
+from .stay_payment import router as stay_payment_router
 
 fest_routes = APIRouter(prefix="/api", tags=["Festival"])
 fest_routes.include_router(catalog_router)
@@ -34,6 +36,8 @@ fest_routes.include_router(proof_router)
 fest_routes.include_router(events_router)
 fest_routes.include_router(select_router)
 fest_routes.include_router(stay_router)
+fest_routes.include_router(stay_catalog_router)
+fest_routes.include_router(stay_payment_router)
 fest_routes.include_router(my_stay_router)
 fest_routes.include_router(order_router)
 fest_routes.include_router(passes_router)

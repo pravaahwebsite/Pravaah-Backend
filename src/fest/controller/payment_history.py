@@ -1,6 +1,6 @@
 from sqlalchemy import func
 
-from ..models import Pass, Payment
+from ..models import Pass, Payment, Stay
 
 
 def payment_history(db, limit, offset):
@@ -30,6 +30,10 @@ def payment_history(db, limit, offset):
             .group_by(Pass.payment_id)
         )
     }
+    for (payment_id,) in db.query(Stay.payment_id).filter(
+        Stay.payment_id.in_([payment.id for payment in payments])
+    ):
+        passes[payment_id] = ("Accommodation", 1)
     return {
         "items": [
             {

@@ -12,7 +12,7 @@ This workspace already has .venv, a random secret in .env and local.db. On anoth
 
 Open http://127.0.0.1:8000/docs. Use POST /api/auth/register with a name, email, username (3–32 letters, digits or underscores) and password (12–128 characters). Copy access_token into Authorize. Tokens expire after one hour. Use POST /api/auth/login to obtain another.
 
-Stay requests accept only day numbers, for example {"days":[1,3]}. A request does not reserve a bed.
+The Accommodation form loads room rates and stay windows from `GET /api/accommodation/catalog`. FastAPI calculates the quote and checks capacity on every selected day before showing the UPI QR. A slot is held for 20 minutes, and submitted receipts keep the slot while awaiting review. Use **Dashboard → Review UPI payments** to verify and approve the receipt. Approval confirms the hostel category, room type, and days.
 
 Try POST /api/passes with {"days":[1],"pass_type":"Day Pass","reference":"DEMO123","events":{"1":["Dance"]}}. In a separate organizer account review /api/admin/payments against bank records, including amount, payer, pass and days. Approve through POST /api/admin/payments/{pid}. GET /api/passes now returns ticket.qr and the confirmed events by day. Encode only that token as QR. Scanner accounts POST /api/scan with {"qr":"...","day":1,"action":"entry"}, then action event with event set to Dance, then exit. The scanner supplies the day in this prototype.
 
@@ -88,7 +88,7 @@ Drive permissions control access to the copy.
 
 The gauges read the existing `accommodations` table. Set `category` to `boys` or `girls`, and `room_type` to `single` or `common`. A record with a room assigned counts as one assigned guest for each selected stay day. Existing records without both labels still count in the overall totals.
 
-In Supabase, add `room_capacity` to an existing `settings.data` JSON object without removing its other keys. Use day keys `"1"`, `"2"`, and `"3"`, each with available guest spaces under `boys_single`, `boys_common`, `girls_single`, and `girls_common`. The dashboard displays an unconfigured capacity as unset. With **All days**, each gauge shows its busiest day by assigned guests, then by requests.
+In Supabase, add `room_capacity` to an existing `settings.data` JSON object without removing its other keys. Use day keys `"0"`, `"1"`, `"2"`, and `"3"`, each with available guest spaces under `boys_single`, `boys_common`, `girls_single`, and `girls_common`. The dashboard displays an unconfigured capacity as unset. With **All days**, each gauge shows its busiest day by assigned guests, then by requests.
 
 ## Before public launch
 

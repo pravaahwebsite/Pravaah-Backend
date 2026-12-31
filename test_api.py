@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from main import app
+from src.fest.models import Settings
 from src.utils.db import Base, database
 from src.users.models import User
 
@@ -14,6 +15,18 @@ def test_flow(tmp_path, monkeypatch):
     engine = create_engine("sqlite:///" + str(tmp_path / "test.db"))
     Base.metadata.create_all(engine)
     session = sessionmaker(engine, expire_on_commit=False)
+    with session() as db:
+        db.add(
+            Settings(
+                data={
+                    "room_capacity": {
+                        "0": {"boys_single": 10},
+                        "3": {"boys_single": 10},
+                    }
+                }
+            )
+        )
+        db.commit()
 
     def override():
         with session() as db:
@@ -49,7 +62,33 @@ def test_flow(tmp_path, monkeypatch):
         == 422
     )
     assert post("accommodation", days=[1], roommates=["other"]).status_code == 422
-    assert post("accommodation", days=[1, 3]).is_success
+    catalog = client.get("/api/accommodation/catalog").json()
+    assert catalog["rates"]["boys"]["single"][2] == 1799
+    assert catalog["rates"]["girls"]["single"][4] == 2599
+    assert catalog["days"][0] == {
+        "id": 0,
+        "from": "Feb 5",
+        "to": "Feb 6",
+        "time": "9:00 AM",
+    }
+    booking = {
+        "days": [0, 3],
+        "category": "boys",
+        "room_type": "single",
+        "student_details": {
+            "name": "Test Student",
+            "email": "student@example.org",
+            "phone": "9000000000",
+            "college": "Example College",
+        },
+    }
+    assert post("accommodation", **booking, quoted_amount=1).status_code == 422
+    stay = post("accommodation", **booking).json()
+    assert stay["day0"] and stay["day3"] and stay["quoted_amount"] == 1799
+    assert stay["student_details"]["college"] == "Example College"
+    assert client.get("/api/accommodation").json()["id"] == stay["id"]
+    assert post("accommodation", **booking).json()["id"] == stay["id"]
+    assert post("accommodation", **dict(booking, room_type="common")).status_code == 409
     proposal = b"%PDF-1.4 sponsor proposal"
     assert post(
         "sponsors",
